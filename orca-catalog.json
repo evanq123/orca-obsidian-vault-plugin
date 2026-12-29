@@ -16,6 +16,26 @@
       ],
       "releases": [
         {
+          "version": "2.0.1",
+          "commit": "b3442061714516dcb9cb1e1b79d05650ce5fc11f",
+          "contentHash": "99852e3e0911f379b126fe936ac79b6b892079b653d56828561cc1fa8cebb247",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "Obsidian Vault",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Obsidian Vault"
+            }
+          ],
+          "capabilities": [
+            "notifications:show",
+            "settings:own",
+            "workspace:read",
+            "workspace:write"
+          ]
+        },
+        {
           "version": "2.0.0",
           "commit": "f8b980b3f3d830fce9b23b5f2fe1adec4e0b9476",
           "contentHash": "9a230d667b25c97871f65a22ee4bb4c60d2f0283cdfa50f167ea5966eb2c1d6e",
