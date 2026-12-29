@@ -1,0 +1,11 @@
+{
+  "name": "orca-obsidian-vault-plugin",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=2 test/obsidian-worker.test.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": { "fflate": "0.8.4" }
+}

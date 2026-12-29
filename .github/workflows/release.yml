@@ -1,0 +1,64 @@
+name: Release Obsidian Vault
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Reviewed plugin tag (vX.Y.Z)
+        required: true
+        type: string
+      content_hash:
+        description: Orca release-entry contentHash at the reviewed main commit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: obsidian-vault-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    uses: ./.github/workflows/verify.yml
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag }}
+      REVIEWED_HASH: ${{ inputs.content_hash }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Verify reviewed tree and prepare catalog
+        run: node scripts/catalog.mjs
+      - name: Rebuild and verify assets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run package
+          (cd artifacts && sha256sum -c *.sha256)
+      - name: Publish tagged package and advance catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
+          test -z "$(git ls-remote origin "refs/tags/$TAG")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add orca-catalog.json
+          git commit -m "List Obsidian Vault $TAG in the Orca catalog"
+          gh release create "$TAG" artifacts/*.zip artifacts/*.sha256 --target "$GITHUB_SHA" \
+            --title "Obsidian Vault $TAG" --generate-notes \
+            --notes "Requires Orca 1.4.248 or later. Choose a vault folder after installation. For automatic updates, add https://github.com/$GITHUB_REPOSITORY.git in Catalog sources and install Obsidian Vault from that catalog. The ZIP is for folder installs."
+          gh release download "$TAG" --dir "$RUNNER_TEMP/check"
+          for asset in artifacts/*; do cmp "$asset" "$RUNNER_TEMP/check/${asset##*/}"; done
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/main

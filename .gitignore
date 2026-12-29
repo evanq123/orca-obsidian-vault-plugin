@@ -1,0 +1,9 @@
+node_modules/
+.work/
+artifacts/
+.orca/
+*.log
+*.pem
+*.key
+.env*
+.runtime/

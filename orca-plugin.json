@@ -1,0 +1,89 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "obsidian-vault",
+  "name": "Obsidian Vault",
+  "version": "2.0.0",
+  "description": "Browse local Markdown notes, capture ideas, manage reminders, search and check wikilinks offline.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "vault",
+        "title": "Obsidian Vault",
+        "icon": "book",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "settings": [
+      {
+        "key": "vaultPath",
+        "title": "Vault folder",
+        "description": "Enter an absolute local folder path or a path starting with ~/.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "inboxFolder",
+        "title": "Inbox folder",
+        "description": "Relative to the vault. Leave blank for notes at the root.",
+        "type": "string",
+        "default": "00-Inbox"
+      },
+      {
+        "key": "dailyFolder",
+        "title": "Daily folder",
+        "description": "Relative to the vault. Leave blank to keep YYYY-MM-DD.md at the root.",
+        "type": "string",
+        "default": "01-Daily"
+      },
+      {
+        "key": "remindersNote",
+        "title": "Reminder note",
+        "description": "Relative Markdown path. Created on first reminder.",
+        "type": "string",
+        "default": "Reminders.md"
+      },
+      {
+        "key": "homeNote",
+        "title": "Home note",
+        "description": "Relative Markdown path for the optional Home action.",
+        "type": "string",
+        "default": "Home.md"
+      },
+      {
+        "key": "templatesFolder",
+        "title": "Templates folder",
+        "description": "Excluded from lists, tasks and search. Leave blank to include all folders.",
+        "type": "string",
+        "default": "90-Templates"
+      },
+      {
+        "key": "dailyTemplate",
+        "title": "Daily template",
+        "description": "Optional Markdown path relative to the vault. Supports {{date}} and {{title}}.",
+        "type": "string",
+        "default": "90-Templates/Daily Note.md"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}
