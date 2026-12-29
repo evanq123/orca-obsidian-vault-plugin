@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "obsidian-vault",
   "name": "Obsidian Vault",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Browse local Markdown notes, capture ideas, manage reminders, search and check wikilinks offline.",
   "engines": {
     "orca": ">=1.4.248"

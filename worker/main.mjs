@@ -21,17 +21,41 @@ async function openInOrca(host, root, rel, text) {
   return { opened: false, path: rel, preview: text.slice(0, 16000), truncated: text.length > 16000 }
 }
 
-// Orca's panel shell permits only web and mail URLs. Use the system URI handler
-// solely for this explicit user action. Never run a configurable command or shell.
+// Windows PowerShell ships with desktop Windows. Only this fixed code is
+// interpreted. Pass the URI as data so shell metacharacters cannot change it.
+const dispatchUri = `
+$ErrorActionPreference = 'Stop'
+if (-not [Microsoft.Win32.Registry]::ClassesRoot.OpenSubKey('obsidian')) { exit 1 }
+$start = New-Object System.Diagnostics.ProcessStartInfo
+$start.FileName = $env:ORCA_OBSIDIAN_URI
+$start.UseShellExecute = $true
+$start.ErrorDialog = $false
+[void][System.Diagnostics.Process]::Start($start)
+`
+
+export function uriLaunch(absolute, platform, env) {
+  const uri = 'obsidian://open?path=' + encodeURIComponent(absolute)
+  const options = { timeout: 5000, windowsHide: true, shell: false }
+  if (platform === 'win32') {
+    const root = env.SystemRoot || env.SYSTEMROOT || env.WINDIR
+    if (!root || !/^[A-Za-z]:[\\/]/.test(root)) return { uri }
+    const opener = path.win32.join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    const args = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', dispatchUri]
+    return { uri, opener, args, options: { ...options, env: { ...env, ORCA_OBSIDIAN_URI: uri } } }
+  }
+  const opener = { linux: '/usr/bin/xdg-open', darwin: '/usr/bin/open' }[platform]
+  return { uri, opener, args: [uri], options }
+}
+
+// Only an explicit open action for a validated local note or the vault reaches here.
 async function openInObsidian(root, rel) {
   const absolute = rel ? path.join(root, rel) : root
-  const uri = 'obsidian://open?path=' + encodeURIComponent(absolute)
-  const opener = { linux: '/usr/bin/xdg-open', darwin: '/usr/bin/open' }[process.platform]
+  const { uri, opener, args, options } = uriLaunch(absolute, process.platform, process.env)
   if (opener) {
     try {
       const { execFile } = await import('node:child_process')
       const opened = await new Promise(resolve => {
-        execFile(opener, [uri], { timeout: 5000 }, error => resolve(!error))
+        execFile(opener, args, options, error => resolve(!error))
       })
       if (opened) return { opened: absolute }
     } catch { /* Show a manual fallback below. */ }

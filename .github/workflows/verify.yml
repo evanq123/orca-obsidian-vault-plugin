@@ -35,3 +35,24 @@ jobs:
           cp artifacts/*.zip.sha256 expected.sha256
           TZ=America/Los_Angeles npm run package
           (cd artifacts && sha256sum --check ../expected.sha256)
+      - name: Exercise Windows URI dispatch with a temporary handler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $key = 'HKCU:\Software\Classes\obsidian'
+          if (Test-Path 'Registry::HKEY_CLASSES_ROOT\obsidian') { throw 'Existing handler' }
+          node scripts/windows-uri-test.mjs missing
+          if ($LASTEXITCODE) { throw 'Missing handler fallback failed' }
+          $node = (Get-Command node.exe).Source
+          $handler = Join-Path $env:RUNNER_TEMP 'obsidian-handler.cjs'
+          Set-Content -LiteralPath $handler -Value 'require("node:fs").appendFileSync(require("node:path").join(__dirname,"obsidian-uri.log"),process.argv[2]+"\n")'
+          if (Test-Path $key) { throw "Existing registry entry" }
+          try {
+            New-Item $key -Value 'URL:Obsidian Test' -ErrorAction Stop | Out-Null
+            New-ItemProperty $key -Name 'URL Protocol' -Value '' | Out-Null
+            New-Item "$key\shell\open\command" -Force -Value ('"{0}" "{1}" "%1"' -f $node,$handler) | Out-Null
+            node scripts/windows-uri-test.mjs registered
+            if ($LASTEXITCODE) { throw 'URI dispatch failed' }
+          } finally {
+            Remove-Item $key -Recurse -Force
+          }

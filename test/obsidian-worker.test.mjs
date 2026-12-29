@@ -246,3 +246,21 @@ test('opening uses a matching local workspace or returns a plain bounded preview
   assert.equal((await native('openInOrca')).opened, file('Home.md'))
   assert.deepEqual(calls.at(-1), ['editor.open', {workspaceId: 'local', path: 'Home.md'}])
 })
+
+test('Windows URI opens use a fixed launcher and pass the path only as data', async () => {
+  const { uriLaunch } = await import('../worker/main.mjs')
+  const note = "C:\\Notes & 100%\\O'Brien 雪 #1 $(test).md"
+  const plan = uriLaunch(note, 'win32', { SYSTEMROOT: 'C:\\Windows' })
+  assert.equal(plan.opener, 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe')
+  assert.equal(plan.options.shell, false)
+  assert.equal(plan.options.windowsHide, true)
+  assert.equal(plan.options.env.ORCA_OBSIDIAN_URI, plan.uri)
+  assert.equal(new URL(plan.uri).searchParams.get('path'), note)
+  assert.deepEqual(plan.args, uriLaunch('D:\\Other', 'win32', { WINDIR: 'C:\\Windows' }).args)
+  assert.equal(uriLaunch(note, 'win32', {}).opener, undefined)
+  for (const platform of ['linux', 'darwin']) {
+    const native = uriLaunch('/tmp/A & B.md', platform, {})
+    assert.deepEqual(native.args, ['obsidian://open?path=%2Ftmp%2FA%20%26%20B.md'])
+    assert.equal(native.options.shell, false)
+  }
+})

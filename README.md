@@ -52,7 +52,10 @@ configuration are installed. Never point the plugin at a filesystem root or your
   Hidden paths, symbolic links, hard-linked files and non-UTF-8 notes are skipped.
 - Add the vault itself as a local Orca folder project for editor tabs. Otherwise
   notes open in a plain-text preview limited to 16,000 characters. **Open in Obsidian**
-  tries the system's Obsidian URI handler on Linux or macOS and shows the path on failure.
+  uses the registered Obsidian URI handler on Windows, Linux and macOS. Windows uses
+  built-in Windows PowerShell to call the system launcher without opening a console.
+  If dispatch fails, the sidebar displays the path for manual opening. A successful
+  handoff does not confirm that Obsidian recognized the vault.
 
 Saves use a temporary sibling file and a per-note lock. Refresh after a conflict before
 retrying. As with any file-based editor, avoid simultaneous writes from other programs,
