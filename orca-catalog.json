@@ -1,0 +1,41 @@
+{
+  "catalogVersion": 2,
+  "name": "Obsidian Vault for Orca",
+  "owner": "evanq123",
+  "plugins": [
+    {
+      "id": "evanq123.obsidian-vault",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/evanq123/orca-obsidian-vault-plugin.git",
+        "ref": "main"
+      },
+      "description": "Browse local Markdown notes, capture ideas, manage reminders, search and check wikilinks offline.",
+      "categories": [
+        "productivity"
+      ],
+      "releases": [
+        {
+          "version": "2.0.0",
+          "commit": "f8b980b3f3d830fce9b23b5f2fe1adec4e0b9476",
+          "contentHash": "9a230d667b25c97871f65a22ee4bb4c60d2f0283cdfa50f167ea5966eb2c1d6e",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "Obsidian Vault",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Obsidian Vault"
+            }
+          ],
+          "capabilities": [
+            "notifications:show",
+            "settings:own",
+            "workspace:read",
+            "workspace:write"
+          ]
+        }
+      ]
+    }
+  ]
+}
