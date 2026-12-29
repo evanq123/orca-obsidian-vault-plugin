@@ -25,15 +25,24 @@ if (process.argv[2] === 'missing') {
   assert.equal(fallback.path, note)
 } else {
   const receipt = path.join(dir, 'obsidian-uri.log')
+  let count = 0
   for (const [input, target] of [[{}, root], [{path: name}, note]]) {
     assert.equal((await open(input)).opened, target)
-    const expected = 'obsidian://open?path=' + encodeURIComponent(target)
+    count++
     for (let i = 0; i < 60; i++) {
       const lines = await readFile(receipt, 'utf8').catch(() => '')
-      if (lines.trim().endsWith(expected)) break
+      if (lines.trim().split('\n').filter(Boolean).length >= count) break
       await delay(100)
     }
-    assert.equal((await readFile(receipt, 'utf8')).trim().split('\n').at(-1), expected)
+    const rows = (await readFile(receipt, 'utf8')).trim().split('\n')
+    assert.equal(rows.length, count)
+    // ShellExecute may normalize the empty URL path to a single slash.
+    const uri = new URL(rows.at(-1))
+    assert.equal(uri.protocol, 'obsidian:')
+    assert.equal(uri.host, 'open')
+    assert.equal(uri.username + uri.password + uri.hash, '')
+    assert.ok(uri.pathname === '' || uri.pathname === '/')
+    assert.deepEqual([...uri.searchParams], [['path', target]])
   }
   assert.equal(await readFile(note, 'utf8'), 'Test')
 }
